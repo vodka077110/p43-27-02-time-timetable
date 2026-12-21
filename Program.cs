@@ -7,24 +7,55 @@ class Program
     // Пример: CountSubject(расписание, "Математика") → 3
     static int CountSubject(Lesson[] lessons, string subject)
     {
-        // TODO: напишите решение здесь
-        return 0;
+        int count = 0;
+        foreach (Lesson lesson in lessons)
+        {
+            if (lesson.Subject == subject)
+                count++;
+        }
+        return count;
     }
 
     // 2) День (1–6), в который больше всего пар. Если таких дней несколько — самый ранний.
     //    Если пар нет совсем — 0.
     static int BusiestDay(Lesson[] lessons)
     {
-        // TODO: напишите решение здесь
-        return 0;
+        // Считаем пары в каждый день: perDay[1] — понедельник … perDay[6] — суббота
+        int[] perDay = new int[7];
+        foreach (Lesson lesson in lessons)
+            perDay[lesson.Day]++;
+
+        int best = 0;
+        for (int day = 1; day <= 6; day++)
+        {
+            // Строго больше — значит при равенстве остаётся более ранний день
+            if (perDay[day] > 0 && (best == 0 || perDay[day] > perDay[best]))
+                best = day;
+        }
+        return best;
     }
 
     // 3) Сколько «окон» в день day: свободных пар между первой и последней парой этого дня.
     //    Пары 1, 3 и 6 → окна 2, 4, 5 → 3. Если в этот день пар нет — 0.
     static int Windows(Lesson[] lessons, int day)
     {
-        // TODO: напишите решение здесь
-        return 0;
+        int count = 0;  // сколько пар в этот день
+        int first = 7;  // номер первой пары
+        int last = 0;   // номер последней пары
+        foreach (Lesson lesson in lessons)
+        {
+            if (lesson.Day == day)
+            {
+                count++;
+                if (lesson.Pair < first) first = lesson.Pair;
+                if (lesson.Pair > last) last = lesson.Pair;
+            }
+        }
+        if (count == 0)
+            return 0;
+
+        // От первой до последней пары всего (last - first + 1) мест, занято count
+        return (last - first + 1) - count;
     }
 
     // 4) Строка расписания на день: название дня, двоеточие и пары по порядку номеров через "; ".
@@ -33,8 +64,24 @@ class Program
     // Пример: "Сб: 2) Физическая культура, спортзал; 3) Математика, 214"
     static string DayLine(Lesson[] lessons, int day)
     {
-        // TODO: напишите решение здесь
-        return "";
+        string line = "";
+        // Пар всего шесть: идём по номерам 1..6, так пары сразу будут по порядку
+        for (int pair = 1; pair <= 6; pair++)
+        {
+            foreach (Lesson lesson in lessons)
+            {
+                if (lesson.Day == day && lesson.Pair == pair)
+                {
+                    if (line != "")
+                        line += "; ";
+                    line += lesson.ToString();
+                }
+            }
+        }
+
+        if (line == "")
+            return DayNames[day] + ": нет пар";
+        return DayNames[day] + ": " + line;
     }
 
     static void Main(string[] args)
